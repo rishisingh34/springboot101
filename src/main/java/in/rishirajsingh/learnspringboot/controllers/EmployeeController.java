@@ -1,9 +1,12 @@
 package in.rishirajsingh.learnspringboot.controllers;
 
 import in.rishirajsingh.learnspringboot.dto.EmployeeDTO;
-import org.springframework.web.bind.annotation.*;
-
+import in.rishirajsingh.learnspringboot.entity.EmployeeEntity;
+import in.rishirajsingh.learnspringboot.repositories.EmployeeRepository;
 import java.time.LocalDate;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @RestController
@@ -16,7 +19,10 @@ import java.time.LocalDate;
  */
 @RestController
 @RequestMapping("/employees")
+@RequiredArgsConstructor
 public class EmployeeController {
+
+    private final EmployeeRepository employeeRepository;
 
     /**
      * GET /employees/{employeeId}
@@ -28,15 +34,25 @@ public class EmployeeController {
      *   employeeId = 10
      */
     @GetMapping(path = "/{employeeId}")
-    public EmployeeDTO getEmployee(@PathVariable Long employeeId) {
-        return new EmployeeDTO(
-                employeeId,
-                "Rishi",
-                "singh34rishi@gmail.com",
-                24,
-                LocalDate.parse("2024-02-01"),
-                true
-        );
+    public EmployeeEntity getEmployee(@PathVariable Long employeeId) {
+        return employeeRepository.findById(employeeId).orElse(null);
+
+        //        return new EmployeeDTO(
+        //                employeeId,
+        //                "Rishi",
+        //                "singh34rishi@gmail.com",
+        //                24,
+        //                LocalDate.parse("2024-02-01"),
+        //                true
+        //        );
+    }
+
+    @GetMapping
+    public List<EmployeeEntity> getAllEmployees(
+        @RequestParam(required = false, name = "inputAge") Integer age,
+        @RequestParam(required = false) String sortBy
+    ) {
+        return employeeRepository.findAll();
     }
 
     /**
@@ -53,10 +69,10 @@ public class EmployeeController {
      * - Required by default.
      * - Request fails if missing.
      */
-    @GetMapping
+    @GetMapping("/age")
     public String getEmployeeByAge(
-            @RequestParam(required = false) Integer age,
-            @RequestParam String anotherParam
+        @RequestParam(required = false) Integer age,
+        @RequestParam String anotherParam
     ) {
         return "age: " + age + " " + anotherParam;
     }
@@ -77,7 +93,9 @@ public class EmployeeController {
      * to EmployeeDTO fields.
      */
     @PostMapping
-    public EmployeeDTO createNewEmployee(@RequestBody EmployeeDTO inputEmployee) {
+    public EmployeeDTO createNewEmployee(
+        @RequestBody EmployeeDTO inputEmployee
+    ) {
         inputEmployee.setId(100L); // Simulating DB-generated id
         return inputEmployee;
     }
